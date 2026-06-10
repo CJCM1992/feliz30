@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Cumpleaños 🎂</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+    #scene {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: #000;
+    }
+    #startBtn {
+      font-size: 120px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s;
+      filter: drop-shadow(0 0 24px rgba(255,200,50,0.7));
+      z-index: 10;
+      padding: 0;
+      line-height: 1;
+    }
+    #startBtn:hover { transform: scale(1.1); }
+    #startBtn:active { transform: scale(0.95); }
+    #hint { font-size: 15px; color: #aaa; margin-top: 16px; z-index: 10; }
+
+    /* Botón 30 del poema */
+    #poemBtn {
+      display: none;
+      position: fixed;
+      bottom: 22px;
+      right: 26px;
+      z-index: 10;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      font-family: Georgia, serif;
+      font-size: 52px;
+      font-weight: 700;
+      font-style: italic;
+      color: #e879f9;
+      text-shadow: 0 0 14px #e879f9, 0 0 30px #7c3aed99;
+      animation: poemPulse 2s ease-in-out infinite;
+      line-height: 1;
+      transition: transform 0.15s;
+    }
+    #poemBtn:hover { transform: scale(1.18); }
+    #poemBtn:active { transform: scale(0.93); }
+    @keyframes poemPulse {
+      0%,100% { text-shadow: 0 0 14px #e879f9, 0 0 30px #7c3aed99; }
+      50%      { text-shadow: 0 0 28px #e879f9, 0 0 60px #7c3aedcc, 0 0 80px #ec489955; }
+    }
+
+    /* Tarjeta poema */
+    #poemCard {
+      display: none;
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      opacity: 0;
+      z-index: 30;
+      background: rgba(10,0,20,0.97);
+      border: 1px solid #7c3aed88;
+      border-radius: 18px;
+      padding: 32px 36px;
+      max-width: 340px;
+      width: 88%;
+      text-align: center;
+      box-shadow: 0 0 40px #7c3aed55, 0 0 80px #ec489922;
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34,1.2,0.64,1);
+    }
+    #poemCard.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #poemCard .heart {
+      font-size: 36px; display: block; margin-bottom: 12px;
+      animation: heartbeat 1.4s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1); }
+      14%  { transform: scale(1.22); }
+      28%  { transform: scale(1); }
+      42%  { transform: scale(1.12); }
+      56%  { transform: scale(1); }
+    }
+    #poemCard h2 {
+      font-family: Georgia, serif; font-size: 15px; font-weight: 700;
+      color: #e879f9; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px;
+    }
+    #poemCard .poem {
+      font-family: Georgia, serif; font-size: 15px; font-style: italic;
+      color: #f0e6ff; line-height: 1.9; margin-bottom: 18px;
+    }
+    #poemCard .poem span { display: block; }
+    #poemCard .firma { font-family: 'Courier New', monospace; font-size: 13px; color: #a78bfa; letter-spacing: 1px; }
+    #poemCard .divider {
+      width: 40px; height: 1px;
+      background: linear-gradient(90deg, transparent, #7c3aed, transparent);
+      margin: 14px auto;
+    }
+    #closeBtn {
+      margin-top: 18px; background: none; border: 1px solid #7c3aed88;
+      color: #c084fc; border-radius: 20px; padding: 7px 22px; font-size: 13px;
+      cursor: pointer; transition: background 0.2s; letter-spacing: 1px;
+    }
+    #closeBtn:hover { background: #7c3aed33; }
+
+    .floatEl {
+      position: absolute; cursor: pointer; user-select: none;
+      z-index: 8; line-height: 1; will-change: transform, left, top;
+    }
+    #overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6); z-index: 25;
+    }
+    #cakeFixedBtn {
+      display: none; position: fixed; bottom: 22px; left: 50%;
+      transform: translateX(-50%); font-size: 46px; background: none;
+      border: none; cursor: pointer; z-index: 10;
+      filter: drop-shadow(0 0 10px rgba(255,200,50,0.5));
+      transition: transform 0.15s;
+    }
+    #cakeFixedBtn:hover { transform: translateX(-50%) scale(1.12); }
+  </style>
+</head>
+<body>
+  <div id="scene">
+    <button id="startBtn">🎂</button>
+    <div id="hint">Toca el pastel para empezar</div>
+    <canvas id="canvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:15;"></canvas>
+    <div id="overlay"></div>
+    <div id="poemCard">
+      <span class="heart">💜</span>
+      <h2>Feliz Cumpleaños</h2>
+      <div class="poem">
+        <span>Hay palabras que viven</span>
+        <span>guardadas en silencio,</span>
+        <span>como estrellas que brillan</span>
+        <span>sin que nadie las vea.</span>
+        <div class="divider"></div>
+        <span>Hoy que el mundo celebra</span>
+        <span>el día en que naciste,</span>
+        <span>yo celebro en secreto</span>
+        <span>lo mucho que me inspiras.</span>
+        <div class="divider"></div>
+        <span>Que este año te traiga</span>
+        <span>todo lo que mereces,</span>
+        <span>y que sepas que alguien,</span>
+        <span>en silencio, te quiere.</span>
+      </div>
+      <div class="firma">— Felices 30 🌙 —</div>
+      <br>
+      <button id="closeBtn">cerrar ✦</button>
+    </div>
+    <button id="poemBtn">30</button>
+    <button id="cakeFixedBtn">🎂</button>
+  </div>
+
+  <script>
+    const scene     = document.getElementById('scene');
+    const btn       = document.getElementById('startBtn');
+    const hint      = document.getElementById('hint');
+    const canvas    = document.getElementById('canvas');
+    const ctx       = canvas.getContext('2d');
+    const poemCard  = document.getElementById('poemCard');
+    const poemBtn   = document.getElementById('poemBtn');
+    const closeBtn  = document.getElementById('closeBtn');
+    const overlay   = document.getElementById('overlay');
+    const cakeFixed = document.getElementById('cakeFixedBtn');
+
+    const COLORS   = ['#ff6eb4','#ffe84d','#4dffb4','#4db8ff','#ff8c4d','#c44dff','#4dffff','#ff4d4d','#b4ff4d'];
+    const NUMCOLS  = ['#ff6eb4','#ffe84d','#4dffb4','#4db8ff','#ff8c4d','#c44dff','#4dffff','#ff4d4d'];
+    const TEXTCOLS = ['#ffe84d','#4dffb4','#4dffff','#ff6eb4','#c44dff','#ff8c4d','#b4ff4d','#4db8ff'];
+
+    const FONTS = [
+      { family: 'Georgia, serif',                   weight: '700', style: 'normal',  extra: '' },
+      { family: 'Impact, Arial Narrow, sans-serif', weight: '900', style: 'normal',  extra: 'letter-spacing:-2px' },
+      { family: 'Courier New, monospace',           weight: '700', style: 'normal',  extra: '' },
+      { family: 'Arial, sans-serif',                weight: '900', style: 'italic',  extra: '' },
+      { family: 'Palatino, Georgia, serif',         weight: '700', style: 'italic',  extra: 'letter-spacing:2px' },
+      { family: 'Arial Black, sans-serif',          weight: '900', style: 'normal',  extra: '' },
+      { family: 'Verdana, sans-serif',              weight: '700', style: 'normal',  extra: 'letter-spacing:-1px' },
+      { family: 'Times New Roman, serif',           weight: '700', style: 'italic',  extra: '' },
+      { family: 'Trebuchet MS, sans-serif',         weight: '700', style: 'italic',  extra: 'letter-spacing:3px' },
+      { family: 'Courier New, monospace',           weight: '400', style: 'normal',  extra: 'letter-spacing:4px' },
+      { family: 'Georgia, serif',                   weight: '400', style: 'italic',  extra: '' },
+      { family: 'Arial, sans-serif',                weight: '700', style: 'normal',  extra: 'letter-spacing:-3px' },
+    ];
+    const NUM_SIZES  = [38,44,52,60,68,76,46,56];
+    const TEXT_SIZES = [18,22,26,20,24,28,16,30];
+
+    let W=0, H=0, particles=[], animId=null, balls=[], started=false;
+
+    function resize(){
+      W = scene.offsetWidth;
+      H = scene.offsetHeight;
+      canvas.width = W;
+      canvas.height = H;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    /* ---- Confetti ---- */
+    function burst(cx, cy, count){
+      for(let i=0; i<count; i++){
+        const a = Math.random()*Math.PI*2, sp = 3+Math.random()*9;
+        particles.push({
+          x:cx, y:cy,
+          vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-3,
+          color:COLORS[Math.floor(Math.random()*COLORS.length)],
+          size:6+Math.random()*7, rot:Math.random()*360,
+          rotV:(Math.random()-0.5)*16, life:1,
+          decay:0.014+Math.random()*0.013,
+          shape:Math.random()>0.5?'rect':'circle'
+        });
+      }
+      if(!animId) confettiLoop();
+    }
+
+    function confettiLoop(){
+      ctx.clearRect(0,0,W,H);
+      particles = particles.filter(p => p.life > 0);
+      for(const p of particles){
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 6;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI/180);
+        if(p.shape === 'rect'){
+          ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0,0,p.size/2,0,Math.PI*2);
+          ctx.fill();
+        }
+        ctx.restore();
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.22; p.vx *= 0.98;
+        p.rot += p.rotV; p.life -= p.decay;
+      }
+      animId = particles.length > 0 ? requestAnimationFrame(confettiLoop) : null;
+    }
+
+    /* ---- Elementos flotantes ---- */
+    function spawnEl(delay, index, isText){
+      setTimeout(()=>{
+        const el = document.createElement('div');
+        el.className = 'floatEl';
+        const font = FONTS[index % FONTS.length];
+
+        if(isText){
+          el.textContent = 'feliz día';
+          const size  = TEXT_SIZES[index % TEXT_SIZES.length];
+          const color = TEXTCOLS[index % TEXTCOLS.length];
+          el.style.color      = color;
+          el.style.fontSize   = size + 'px';
+          el.style.fontFamily = font.family;
+          el.style.fontWeight = font.weight;
+          el.style.fontStyle  = font.style;
+          el.style.textShadow = `0 0 10px ${color}, 0 0 20px ${color}77`;
+          if(font.extra) font.extra.split(';').forEach(s=>{
+            const [k,v]=s.split(':');
+            if(k&&v) el.style[k.trim().replace(/-./g,m=>m[1].toUpperCase())]=v.trim();
+          });
+          const w=size*5, h=size;
+          const x=Math.random()*(W-w-10)+5, y=Math.random()*(H-h-10)+5;
+          const sp=0.8+Math.random()*1.4, a=Math.random()*Math.PI*2;
+          const ball={el,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,w,h,
+                      wobble:Math.random()*Math.PI*2,wobbleSpeed:0.02+Math.random()*0.025};
+          el.style.left=x+'px'; el.style.top=y+'px';
+          el.addEventListener('click',e=>{
+            const r=scene.getBoundingClientRect();
+            burst(e.clientX-r.left,e.clientY-r.top,50);
+            ball.vx=(Math.random()-0.5)*9; ball.vy=(Math.random()-0.5)*9;
+          });
+          el.addEventListener('mouseenter',()=>{ burst(ball.x+ball.w/2,ball.y+ball.h/2,18); });
+          scene.appendChild(el); balls.push(ball);
+        } else {
+          el.textContent = '30';
+          const size  = NUM_SIZES[index % NUM_SIZES.length];
+          const color = NUMCOLS[index % NUMCOLS.length];
+          el.style.color      = color;
+          el.style.fontSize   = size + 'px';
+          el.style.fontFamily = font.family;
+          el.style.fontWeight = font.weight;
+          el.style.fontStyle  = font.style;
+          el.style.textShadow = `0 0 12px ${color}, 0 0 24px ${color}88`;
+          if(font.extra) font.extra.split(';').forEach(s=>{
+            const [k,v]=s.split(':');
+            if(k&&v) el.style[k.trim().replace(/-./g,m=>m[1].toUpperCase())]=v.trim();
+          });
+          const w=size*2, h=size;
+          const x=w+Math.random()*(W-w*2), y=h+Math.random()*(H-h*2);
+          const sp=1.1+Math.random()*1.8, a=Math.random()*Math.PI*2;
+          const ball={el,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,w,h,
+                      wobble:Math.random()*Math.PI*2,wobbleSpeed:0.025+Math.random()*0.03};
+          el.style.left=x+'px'; el.style.top=y+'px';
+          el.addEventListener('click',e=>{
+            const r=scene.getBoundingClientRect();
+            burst(e.clientX-r.left,e.clientY-r.top,60);
+            ball.vx=(Math.random()-0.5)*10; ball.vy=(Math.random()-0.5)*10;
+          });
+          el.addEventListener('mouseenter',()=>{ burst(ball.x+ball.w/2,ball.y+ball.h/2,22); });
+          scene.appendChild(el); balls.push(ball);
+        }
+
+        el.style.opacity='0'; el.style.transform='scale(0)';
+        requestAnimationFrame(()=>{
+          el.style.transition='opacity 0.3s, transform 0.45s cubic-bezier(0.34,1.56,0.64,1)';
+          el.style.opacity='1'; el.style.transform='scale(1)';
+        });
+      }, delay);
+    }
+
+    function moveBalls(){
+      const m=8;
+      for(const b of balls){
+        b.wobble+=b.wobbleSpeed; b.x+=b.vx; b.y+=b.vy;
+        if(b.x<m){b.x=m;b.vx=Math.abs(b.vx);}
+        if(b.y<m){b.y=m;b.vy=Math.abs(b.vy);}
+        if(b.x+b.w>W-m){b.x=W-m-b.w;b.vx=-Math.abs(b.vx);}
+        if(b.y+b.h>H-m){b.y=H-m-b.h;b.vy=-Math.abs(b.vy);}
+        const wx=Math.sin(b.wobble)*0.5, wy=Math.cos(b.wobble*0.7)*0.5;
+        const sc=1+Math.sin(b.wobble*1.3)*0.045;
+        b.el.style.left=b.x+'px'; b.el.style.top=b.y+'px';
+        b.el.style.transform=`translate(${wx}px,${wy}px) scale(${sc})`;
+      }
+      requestAnimationFrame(moveBalls);
+    }
+
+    /* ---- Poema ---- */
+    function showPoem(){
+      overlay.style.display='block';
+      poemCard.style.display='block';
+      requestAnimationFrame(()=>{ poemCard.classList.add('visible'); });
+      burst(W/2, H/2, 60);
+    }
+    function hidePoem(){
+      poemCard.classList.remove('visible');
+      setTimeout(()=>{ poemCard.style.display='none'; overlay.style.display='none'; },500);
+    }
+
+    poemBtn.addEventListener('click', showPoem);
+    closeBtn.addEventListener('click', hidePoem);
+    overlay.addEventListener('click', hidePoem);
+
+    /* ---- Inicio ---- */
+    btn.addEventListener('click',()=>{
+      if(started){ burst(W/2,H-50,50); return; }
+      started=true;
+      hint.style.display='none';
+      btn.style.display='none';
+      cakeFixed.style.display='block';
+      burst(W/2,H/2,100);
+
+      const items = [
+        {d:0,   t:false},{d:100, t:true },
+        {d:220, t:false},{d:360, t:true },
+        {d:500, t:false},{d:660, t:true },
+        {d:820, t:false},{d:1000,t:true },
+        {d:1180,t:false},{d:1380,t:true },
+        {d:1580,t:false},{d:1800,t:true },
+        {d:2000,t:false},{d:2200,t:true },
+        {d:2400,t:false},{d:2600,t:true },
+      ];
+      items.forEach((item,i) => spawnEl(item.d, i, item.t));
+      moveBalls();
+      setTimeout(()=>{ poemBtn.style.display='block'; }, 3000);
+    });
+
+    cakeFixed.addEventListener('click',()=>{ burst(W/2,H-50,50); });
+  </script>
+</body>
+</html>
